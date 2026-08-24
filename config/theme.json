@@ -1,0 +1,14 @@
+{
+  "name": "screaming-frog",
+  "_comment": "Screaming Frog brand palette, taken from screamingfrog.co.uk. Header fill uses the darker brand green so white header text stays legible in print.",
+  "accent": "5C941C",
+  "accent_light": "75B42D",
+  "text": "2B2A2A",
+  "muted": "949698",
+  "border": "D6D6DB",
+  "surface": "F8F8F8",
+  "signal": "FFBC2B",
+  "signal_soft": "FFF3D6",
+  "alert": "FF6565",
+  "font": "Arial"
+}

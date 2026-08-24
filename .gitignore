@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+out/
+examples/fixtures/
+*.xlsx
+!examples/sample_*.xlsx

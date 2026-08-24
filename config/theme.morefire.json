@@ -1,0 +1,14 @@
+{
+  "name": "morefire",
+  "_comment": "Example of an agency palette. Copy this file to theme.json, or pass --theme, to brand the deliverable for your own agency.",
+  "accent": "DB3743",
+  "accent_light": "DB3743",
+  "text": "323232",
+  "muted": "8A8A8A",
+  "border": "D6DBDD",
+  "surface": "EDF0F1",
+  "signal": "DCB32B",
+  "signal_soft": "FAF2DC",
+  "alert": "DB3743",
+  "font": "Arial"
+}
