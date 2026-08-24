@@ -96,8 +96,10 @@ a language means adding its strings to `scripts/lib/findings.py`.
 
 ## Theming
 
-Workbooks ship in the Screaming Frog palette. To brand them as your own agency, copy
-`config/theme.morefire.json`, adjust the colours and pass `--theme yourfile.json`.
+Workbooks ship in the Screaming Frog palette. A second palette,
+`config/theme.froggy-bottom-line.json`, uses a red accent for deliverables that should
+not look like a tool export. To brand them as your own, copy either file, adjust the
+colours and pass `--theme yourfile.json`.
 
 ## Two things worth knowing before you run it
 

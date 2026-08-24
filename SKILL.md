@@ -261,8 +261,10 @@ is a draft for editorial sign-off, never an instruction.
 
 ## Theming
 
-The workbooks ship in the Screaming Frog palette. To brand them for your own agency,
-copy `config/theme.morefire.json` as a starting point and pass `--theme yourfile.json`.
+The workbooks ship in the Screaming Frog palette. `config/theme.froggy-bottom-line.json`
+is a second palette with a red accent, for deliverables that should not look like a tool
+export. To brand them for a specific agency, copy either file as a starting point and
+pass `--theme yourfile.json`.
 
 ## Requirements
 

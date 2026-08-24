@@ -1,0 +1,14 @@
+{
+  "name": "froggy-bottom-line",
+  "_comment": "The skill's own palette: a red accent instead of the Screaming Frog green, for deliverables that should not look like a tool export. Also serves as the template for your own branding — copy it, change the colours, pass --theme yourfile.json.",
+  "accent": "DB3743",
+  "accent_light": "DB3743",
+  "text": "323232",
+  "muted": "8A8A8A",
+  "border": "D6DBDD",
+  "surface": "EDF0F1",
+  "signal": "DCB32B",
+  "signal_soft": "FAF2DC",
+  "alert": "DB3743",
+  "font": "Arial"
+}
