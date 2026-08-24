@@ -263,13 +263,20 @@ def build_role_book(role, findings, theme, lang, client, level, meta):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder", help="folder holding the Screaming Frog exports")
-    ap.add_argument("--level", type=int, default=1, choices=(1, 2, 3))
-    ap.add_argument("--lang", default="en", choices=("de", "en"))
-    ap.add_argument("--roles", default="editor,tech,agency,lead")
+    # Deliberately no defaults. These are the user's decisions, and a default
+    # would let the skill quietly invent an answer it was instructed to ask for.
+    ap.add_argument("--level", type=int, required=True, choices=(1, 2, 3),
+                    help="REQUIRED. Ask the user which level they want before calling this.")
+    ap.add_argument("--lang", required=True, choices=("de", "en"),
+                    help="REQUIRED. Output language; follows the recipient, not the consultant.")
+    ap.add_argument("--roles", required=True,
+                    help="REQUIRED. Comma separated: editor,tech,agency,lead. Ask the user first.")
     ap.add_argument("--gsc", help="Search Console export (csv or json)")
     ap.add_argument("--sistrix", help="optional SISTRIX url export (csv)")
     ap.add_argument("--out", default="./out")
-    ap.add_argument("--client", default="")
+    ap.add_argument("--client", required=True,
+                    help="REQUIRED. Client or domain. Names the file and the cover sheet, "
+                         "so it has to be established before building, not guessed.")
     ap.add_argument("--theme", default=None)
     ap.add_argument("--domain", default=None)
     a = ap.parse_args()
@@ -308,6 +315,8 @@ def main():
 
     os.makedirs(a.out, exist_ok=True)
     wanted = [r.strip() for r in a.roles.split(",") if r.strip() in ROLES]
+    if not wanted:
+        ap.error(f"--roles must name at least one of: {', '.join(ROLES)}")
     written = []
     for role in wanted:
         rows = [f for f in findings if f["role"] == role]
@@ -321,13 +330,33 @@ def main():
         bk.save(path)
         written.append((role, path, len(rows)))
 
+    # Findings belonging to roles nobody asked for must not disappear quietly.
+    # The consultant has to be able to say what is not covered by the handover.
+    by_role = {r: sum(1 for f in findings if f["role"] == r) for r in ROLES}
+    undelivered = {r: n for r, n in by_role.items() if n and r not in wanted}
+    dropped = [f for f in findings if f["role"] not in wanted]
+    severe_unseen = sorted(
+        ({"finding": f["finding"], "role": f["role"], "page": f["page"],
+          "count": f["count"], "severity": f["severity"]}
+         for f in dropped if f["severity"] <= 2),
+        key=lambda x: x["severity"])[:10]
+
     print(json.dumps({
         "level": a.level,
         "findings": len(findings),
-        "by_role": {r: sum(1 for f in findings if f["role"] == r) for r in ROLES},
+        "by_role": by_role,
+        "roles_requested": wanted,
+        "not_delivered": undelivered,
+        "not_delivered_severe": severe_unseen,
         "notes": crawl.notes,
         "files": [{"role": r, "path": p, "rows": n} for r, p, n in written],
     }, indent=2, ensure_ascii=False))
+
+    if undelivered:
+        detail = ", ".join(f"{r}: {n}" for r, n in undelivered.items())
+        print(f"\nNOTE: {sum(undelivered.values())} finding(s) belong to roles that were not "
+              f"requested ({detail}). Report these to the user and say what they are — "
+              f"do not let them vanish with the handover.", file=sys.stderr)
 
 
 if __name__ == "__main__":

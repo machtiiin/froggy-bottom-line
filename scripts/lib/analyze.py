@@ -158,7 +158,8 @@ class Crawl:
             if u not in self.live:
                 continue
             if not (r.get("title") or "").strip():
-                out.append(self._f("missing_title", u, current="", proposal=""))
+                out.append(self._f("missing_title", u, current="",
+                                   proposal=self._title_from_h1(r)))
             if not (r.get("h1") or "").strip():
                 out.append(self._f("missing_h1", u, current=(r.get("title") or "")))
             if _int(r.get("word_count")) < THIN_WORDS:
@@ -334,6 +335,34 @@ class Crawl:
         return out
 
     # ------------------------------------------------------------------ helpers
+    def brand_suffix(self):
+        """The suffix most titles on this site end with, e.g. ' | Brand'.
+
+        Derived from the crawl rather than configured: whatever tail the majority of
+        titles share is the site's convention, and a drafted title should keep it.
+        """
+        if getattr(self, "_suffix", None) is not None:
+            return self._suffix
+        tails = collections.Counter()
+        for r in self.pages:
+            t = (r.get("title") or "").strip()
+            m = re.search(r"(\s*[:|·–—-]\s*[^:|·–—-]{2,40})$", t)
+            if m:
+                tails[m.group(1)] += 1
+        self._suffix = ""
+        if tails:
+            tail, n = tails.most_common(1)[0]
+            if n >= max(3, 0.3 * len([r for r in self.pages if (r.get("title") or "").strip()])):
+                self._suffix = tail
+        return self._suffix
+
+    def _title_from_h1(self, row):
+        """A page with no title but a heading already states its own subject."""
+        h1 = (row.get("h1") or "").strip()
+        if not h1:
+            return ""
+        return f"{h1}{self.brand_suffix()}"
+
     def _title_proposal(self, row):
         """a first draft only; the workbook marks it as needing sign-off"""
         h1 = (row.get("h1") or "").strip()
