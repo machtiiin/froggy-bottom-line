@@ -204,3 +204,6 @@ Python 3.9+ and `openpyxl`. Nothing else.
 
 Built by [Martin Weber](https://www.linkedin.com/in/martinweber-search/) ·
 [github.com/machtiiin](https://github.com/machtiiin)
+
+If this saved you an afternoon of spreadsheet work:
+[buy me a coffee](https://buymeacoffee.com/machtiiin).
