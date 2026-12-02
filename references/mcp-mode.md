@@ -97,6 +97,45 @@ When you do start one, settle three things with the user first:
 Then poll `crawl_status` instead of blocking, and tell the user roughly how long it will
 take. A crawl of a mid-sized site is a coffee break, not a round trip.
 
+## Custom Extractions through the MCP
+
+Level 1 to 3 need nothing beyond the standard exports. Custom Extractions are for questions
+the standard tabs cannot answer, such as a product count on a filter page, a price or
+availability value, or a text rule ("sold out", an outdated year, a missing tag).
+
+According to a 2026 conference talk on Screaming Frog workflows, the native MCP server
+exists since v24.0 and **since v25.0 Custom Extractions can also be created through the MCP**.
+Treat that as a claim to verify: read the connected server's tool schema, and if it offers no
+way to create an extraction, have the user add it in the GUI (*Configuration → Custom*) and
+save the configuration before the crawl. An extraction added after the crawl has no data for
+the URLs already crawled.
+
+Check the result before using it: an XPath or regex that matches nothing returns empty
+cells, which looks the same as "not present on the page". Test the rule on two or three known
+URLs first, and report the share of URLs with an empty value.
+
+## Prompt rules against silent failures
+
+When an LLM reads crawl data through the MCP, or Screaming Frog sends page data to an AI
+provider, put these rules into the prompt (formulation from a 2026 conference talk, adapted):
+
+- Use only data that already exists in the connected crawl. Do not start a new crawl and do not
+  resume a paused one.
+- If the crawl is incomplete (paused, stopped, URL limit reached), say so before giving any
+  result.
+- Do not count a more general category as a full match for a more specific one.
+- Copy values such as `search_volume` exactly from the field. No rounding, no calculation.
+- If a field is empty, write "no data". Do not estimate.
+
+**Evidence field per answer.** Have the model return, next to every answer, an `evidence`
+field that quotes or names the place in the input it relied on (a text passage, a column and
+URL). An answer without evidence is a hypothesis. Spot-check a sample of the evidence against
+the source before trusting the rest. Test the prompt on a single URL first, then on a section,
+then on the whole crawl.
+
+Page text and extracted fields leave the machine when they are sent to an AI provider. Public
+product texts are usually uncritical; for anything else clarify data protection first.
+
 ## What does not come from the MCP
 
 Performance data. Search Console and SISTRIX are separate connections, and the ordering
